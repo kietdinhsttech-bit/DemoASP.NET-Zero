@@ -1,0 +1,57 @@
+﻿@using Abp.Configuration.Startup
+@using Abp.Web.Mvc.Alerts
+@using Abp.Web.Security.AntiForgery
+@using MyProject.Web.Resources
+@inject IAbpAntiForgeryManager AbpAntiForgeryManager
+@inject IMultiTenancyConfig MultiTenancyConfig
+@inject IWebResourceManager WebResourceManager
+@inject IAlertManager AlertManager
+@inject ILanguageManager LanguageManager
+@{
+    AbpAntiForgeryManager.SetCookie(Context);
+
+    var pageTitle = !string.IsNullOrWhiteSpace(ViewBag.Title) ? ViewBag.Title + " / " : "";
+    pageTitle += "MyProject";
+}
+<!DOCTYPE html>
+<html lang="@LanguageManager.CurrentLanguage.Name">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+    <title>@pageTitle</title>
+
+    <!-- ✅ Toastr CSS chỉ đặt ở đây, duy nhất -->
+    <link rel="stylesheet" href="~/libs/toastr/toastr.min.css" />
+
+    @await Html.PartialAsync("_Styles.cshtml")
+    @RenderSection("styles", required: false)
+</head>
+<body class="hold-transition sidebar-mini">
+    <div class="wrapper">
+        @await Html.PartialAsync("_Header.cshtml")
+        @await Html.PartialAsync("_SideBar.cshtml")
+
+        <div class="content-wrapper">
+            @await Html.PartialAsync("_Alerts.cshtml")
+            @RenderBody()
+        </div>
+
+        @await Html.PartialAsync("_Footer.cshtml")
+    </div>
+
+    <!-- ✅ Script thứ tự chuẩn -->
+    @await Html.PartialAsync("_Scripts.cshtml")
+
+    <script src="~/libs/jquery/jquery.min.js"></script>
+    <script src="~/libs/toastr/toastr.min.js"></script>
+    <script src="~/libs/abp-web-resources/Abp/Framework/scripts/abp.js"></script>
+    <script src="~/libs/abp-web-resources/Abp/Framework/scripts/libs/abp.toastr.js"></script>
+
+    <!-- ✅ Các script riêng của từng trang -->
+    @RenderSection("scripts", required: false)
+
+    @WebResourceManager.RenderScripts()
+</body>
+</html>
